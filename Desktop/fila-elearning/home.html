@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fila eLearning</title>
+    <script>(function(){
+        var u=JSON.parse(localStorage.getItem('currentUser')||'null');
+        if(!u){window.location.replace('login.html');}
+        else if(u.role==='admin'){window.location.replace('admin-dashboard.html');}
+    })();</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="logo-loader.js"></script>
+    <style>
+        body { background: #f5f5f5; }
+
+        .nbell { position:relative;cursor:pointer;font-size:1.4rem;margin-right:0.5rem; }
+        .nbell .nb { position:absolute;top:-5px;right:-6px;background:#e74c3c;color:white;border-radius:50%;width:16px;height:16px;font-size:0.65rem;display:flex;align-items:center;justify-content:center;font-weight:bold; }
+        .uavatar { width:34px;height:34px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.82rem;cursor:pointer;border:2px solid rgba(255,255,255,0.3);position:relative; }
+        .udrop { display:none;position:absolute;top:42px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000; }
+        .udrop a { display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;font-size:0.9rem; }
+        .udrop a:last-child { border-bottom:none;color:#e74c3c; }
+        .udrop a:hover { background:#f8f9fa; }
+
+        .page-title { font-size:1.8rem;color:#2c3e50;margin-bottom:1.5rem;font-weight:600; }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .course-card:hover { transform: translateY(-3px); box-shadow: 0 5px 14px rgba(0,0,0,0.15); }
+
+        /* Square-ish colorful banner */
+        .course-img {
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+        .course-img-label {
+            position: absolute;
+            top: 8px; left: 8px;
+            background: rgba(52,152,219,0.88);
+            color: white;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            max-width: 90%;
+            line-height: 1.35;
+        }
+
+        .course-img.green  { background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%); }
+        .course-img.blue   { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); }
+        .course-img.purple { background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%); }
+        .course-img.yellow { background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%); }
+        .course-img.orange { background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); }
+        .course-img.teal   { background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%); }
+        .course-img.gray   { background: linear-gradient(135deg, #7f8c8d 0%, #95a5a6 100%); }
+        .course-img.pink   { background: linear-gradient(135deg, #c2185b 0%, #e91e8c 100%); }
+
+        .course-body { padding: 1rem 1.1rem; }
+        .course-body h4 { color:#2c3e50;font-size:0.92rem;margin:0 0 0.25rem;font-weight:600;line-height:1.4; }
+        .course-body .ccode { color:#7f8c8d;font-size:0.8rem;margin-bottom:0.5rem; }
+        .course-body .cdesc { color:#555;font-size:0.83rem;line-height:1.5;margin-bottom:0.7rem; }
+
+        .teacher-row { display:flex;align-items:center;gap:0.5rem;margin-top:0.4rem; }
+        .t-avatar { width:28px;height:28px;border-radius:50%;background:#bdc3c7;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;color:white;flex-shrink:0; }
+        .t-name { font-size:0.82rem;color:#7f8c8d; }
+        .t-role { font-size:0.72rem;color:#bdc3c7; }
+
+        .empty-msg { color:#7f8c8d;font-size:0.9rem;padding:1rem 0; }
+        .empty-msg a { color:#3498db; }
+
+        .teacher-stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .stat-icon { font-size: 1.6rem; }
+        .stat-val  { font-size: 1.5rem; font-weight: 800; color: #1a3a8f; line-height: 1; }
+        .stat-lbl  { font-size: 0.78rem; color: #7f8c8d; margin-top: 0.15rem; }
+
+        .section-row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .section-row-header a { font-size: 0.85rem; color: #2756c5; text-decoration: none; font-weight: 600; }
+
+        .active-quiz-row {
+            background: white;
+            border-radius: 8px;
+            padding: 0.75rem 1.1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .active-quiz-title { font-weight: 700; color: #2c3e50; font-size: 0.92rem; }
+        .active-quiz-meta  { font-size: 0.8rem; color: #7f8c8d; margin-top: 0.1rem; }
+        .live-badge { background: #27ae60; color: white; padding: 0.2rem 0.65rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+
+        .upcoming-quiz-row {
+            background: white;
+            border-radius: 8px;
+            padding: 0.75rem 1.1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .upcoming-quiz-title { font-weight: 700; color: #2c3e50; font-size: 0.92rem; }
+        .upcoming-quiz-meta  { font-size: 0.8rem; color: #7f8c8d; margin-top: 0.1rem; }
+        .upcoming-badge { background: #2756c5; color: white; padding: 0.2rem 0.65rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+
+        .submission-row {
+            background: white;
+            border-radius: 8px;
+            padding: 0.65rem 1.1rem;
+            margin-bottom: 0.4rem;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .sub-info { font-size: 0.88rem; color: #2c3e50; font-weight: 600; }
+        .sub-meta { font-size: 0.78rem; color: #7f8c8d; margin-top: 0.1rem; }
+        .sub-grade { font-size: 0.88rem; font-weight: 700; color: #1a3a8f; white-space: nowrap; }
+
+        .qaction-btn {
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.3rem;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .qaction-btn:hover { opacity: 0.85; }
+        .qaction-blue  { background: #2756c5; color: white; }
+        .qaction-white { background: white; color: #2c3e50; border: 1.5px solid #ddd; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="home.html" class="active">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right" style="display:flex;align-items:center;gap:0.5rem;">
+                <div class="nbell">🔔<span class="nb">3</span></div>
+                <div class="uavatar" id="uavBtn" onclick="toggleDrop()">
+                    <span id="uInit">U</span>
+                    <div class="udrop" id="uDrop">
+                        <a href="#">Profile</a>
+                        <a href="#">Grades</a>
+                        <a href="#">Preferences</a>
+                        <a href="javascript:void(0)" onclick="doLogout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title" id="pageTitle">Available courses</h2>
+
+        <!-- Teacher welcome banner -->
+        <div id="teacherBanner" style="display:none;background:#fff8e1;border-left:4px solid #f39c12;padding:0.7rem 1.2rem;border-radius:6px;margin-bottom:1.2rem;font-size:0.92rem;color:#7f6000;">
+            👨‍🏫 Welcome back, <strong id="teacherName"></strong>! — <a href="teacher-dashboard.html" style="color:#e67e22;font-weight:600;">Go to Quiz Management →</a>
+        </div>
+
+        <!-- Teacher stats + tools (hidden for students) -->
+        <div id="teacherSection" style="display:none;">
+
+            <!-- Stats row -->
+            <div id="statsBar" class="teacher-stats-bar"></div>
+
+            <!-- Active quizzes -->
+            <div id="activeQuizzesWrap" style="display:none;margin-bottom:1.2rem;">
+                <div class="section-row-header">
+                    <span>🟢 Active Quizzes Now</span>
+                    <a href="teacher-dashboard.html">Manage all →</a>
+                </div>
+                <div id="activeQuizzesList"></div>
+            </div>
+
+            <!-- Upcoming quizzes -->
+            <div id="upcomingQuizzesWrap" style="display:none;margin-bottom:1.2rem;">
+                <div class="section-row-header">
+                    <span>📅 Upcoming Quizzes</span>
+                    <a href="teacher-dashboard.html">Manage all →</a>
+                </div>
+                <div id="upcomingQuizzesList"></div>
+            </div>
+
+            <!-- Recent submissions -->
+            <div id="recentSubmissionsWrap" style="display:none;margin-bottom:1.2rem;">
+                <div class="section-row-header">
+                    <span>📊 Recent Submissions</span>
+                </div>
+                <div id="recentSubmissionsList"></div>
+            </div>
+
+            <!-- Quick actions -->
+            <div style="display:flex;gap:0.7rem;margin-bottom:1.4rem;flex-wrap:wrap;">
+                <a href="teacher-dashboard.html" class="qaction-btn qaction-blue">＋ Create New Quiz</a>
+                <a href="teacher-dashboard.html" class="qaction-btn qaction-white">👨‍🎓 View Students</a>
+            </div>
+
+        </div>
+
+        <div class="courses-grid" id="coursesGrid">
+            <p class="empty-msg">Loading...</p>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // Set initials
+        if (currentUser && currentUser.fullname) {
+            const n = currentUser.fullname.trim().split(' ');
+            document.getElementById('uInit').textContent =
+                (n.length >= 2 ? n[0][0] + n[n.length-1][0] : n[0][0]).toUpperCase();
+        }
+
+        // Teacher nav
+        if (currentUser && currentUser.role === 'teacher') {
+            document.getElementById('navLinks').innerHTML = `
+                <a href="home.html" class="active">Home</a>
+                <a href="teacher-dashboard.html">My Dashboard</a>
+            `;
+            // Show teacher banner
+            document.getElementById('teacherBanner').style.display = 'block';
+            document.getElementById('teacherName').textContent = currentUser.fullname || currentUser.username;
+            // Show teacher section
+            document.getElementById('teacherSection').style.display = 'block';
+            loadTeacherStats();
+        }
+
+        function toggleDrop() {
+            const d = document.getElementById('uDrop');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('uavBtn');
+            const dd  = document.getElementById('uDrop');
+            if (dd && btn && !btn.contains(e.target)) dd.style.display = 'none';
+        });
+        function doLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        const colorList = ['green','blue','purple','yellow','orange','teal','gray','pink'];
+
+        function loadTeacherStats() {
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            const users   = JSON.parse(localStorage.getItem('users')   || '[]');
+
+            const myCourses = courses.filter(c => c.teacher === currentUser.username);
+            const myQuizzes = quizzes.filter(q => q.createdBy === currentUser.username);
+
+            // Count total enrolled students across my courses
+            const studentSet = new Set();
+            myCourses.forEach(c => (c.students || []).forEach(s => studentSet.add(s)));
+            users.filter(u => u.role === 'student' && u.enrolledCourses)
+                 .forEach(u => u.enrolledCourses.forEach(code => {
+                     if (myCourses.find(c => c.code === code)) studentSet.add(u.username);
+                 }));
+
+            // Active quizzes right now
+            const now = new Date();
+            const activeQuizzes = myQuizzes.filter(q => {
+                if (!q.startDate || !q.startTime || !q.endDate || !q.endTime) return false;
+                return now >= new Date(`${q.startDate}T${q.startTime}`) &&
+                       now <= new Date(`${q.endDate}T${q.endTime}`);
+            });
+
+            // Render stats
+            const stats = [
+                { icon: '📚', val: myCourses.length, lbl: 'My Courses' },
+                { icon: '👨‍🎓', val: studentSet.size, lbl: 'Total Students' },
+                { icon: '📝', val: myQuizzes.length, lbl: 'Total Quizzes' },
+                { icon: '🟢', val: activeQuizzes.length, lbl: 'Live Now' },
+            ];
+            document.getElementById('statsBar').innerHTML = stats.map(s => `
+                <div class="stat-card">
+                    <div class="stat-icon">${s.icon}</div>
+                    <div>
+                        <div class="stat-val">${s.val}</div>
+                        <div class="stat-lbl">${s.lbl}</div>
+                    </div>
+                </div>`).join('');
+
+            // Render active quizzes
+            if (activeQuizzes.length > 0) {
+                document.getElementById('activeQuizzesWrap').style.display = 'block';
+                document.getElementById('activeQuizzesList').innerHTML = activeQuizzes.map(q => `
+                    <div class="active-quiz-row">
+                        <div>
+                            <div class="active-quiz-title">${q.title}</div>
+                            <div class="active-quiz-meta">📚 ${q.courseCode} &nbsp;⏱ ${q.timeLimit} mins &nbsp;🔴 Closes: ${q.endDate} ${q.endTime}</div>
+                        </div>
+                        <span class="live-badge">🟢 LIVE</span>
+                    </div>`).join('');
+            }
+
+            // Upcoming quizzes (start within next 24h)
+            const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+            const upcomingQuizzes = myQuizzes.filter(q => {
+                if (!q.startDate || !q.startTime) return false;
+                const start = new Date(`${q.startDate}T${q.startTime}`);
+                return start > now && start <= in24h;
+            }).sort((a, b) => new Date(`${a.startDate}T${a.startTime}`) - new Date(`${b.startDate}T${b.startTime}`));
+
+            if (upcomingQuizzes.length > 0) {
+                document.getElementById('upcomingQuizzesWrap').style.display = 'block';
+                document.getElementById('upcomingQuizzesList').innerHTML = upcomingQuizzes.map(q => `
+                    <div class="upcoming-quiz-row">
+                        <div>
+                            <div class="upcoming-quiz-title">${q.title}</div>
+                            <div class="upcoming-quiz-meta">📚 ${q.courseCode} &nbsp;⏱ ${q.timeLimit} mins &nbsp;🕐 Opens: ${q.startDate} ${q.startTime}</div>
+                        </div>
+                        <span class="upcoming-badge">📅 Soon</span>
+                    </div>`).join('');
+            }
+
+            // Recent submissions (last 5 across all my quizzes)
+            const allKeys = Object.keys(localStorage);
+            const submissions = [];
+            myQuizzes.forEach(q => {
+                allKeys.forEach(key => {
+                    const m = key.match(/^quizSubmitted_(.+)_(.+)_(.+)$/);
+                    if (m && String(m[2]) === String(q.id)) {
+                        const cCode = m[1], uname = m[3];
+                        const grade = localStorage.getItem(`quizGrade_${cCode}_${q.id}_${uname}`) || '?';
+                        const time  = localStorage.getItem(`quizSubmitTime_${cCode}_${q.id}_${uname}`) || '';
+                        const total = q.totalMarks || (q.questions ? q.questions.length : '?');
+                        submissions.push({ quiz: q.title, student: uname, grade, total, time });
+                    }
+                });
+            });
+            // Sort by time descending, take last 5
+            submissions.sort((a, b) => new Date(b.time) - new Date(a.time));
+            const recent = submissions.slice(0, 5);
+
+            if (recent.length > 0) {
+                document.getElementById('recentSubmissionsWrap').style.display = 'block';
+                document.getElementById('recentSubmissionsList').innerHTML = recent.map(s => `
+                    <div class="submission-row">
+                        <div>
+                            <div class="sub-info">${s.student} — ${s.quiz}</div>
+                            <div class="sub-meta">${s.time}</div>
+                        </div>
+                        <div class="sub-grade">${s.grade} / ${s.total}</div>
+                    </div>`).join('');
+            }
+        }
+
+        function loadCourses() {
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const users   = JSON.parse(localStorage.getItem('users')   || '[]');
+            const grid    = document.getElementById('coursesGrid');
+            let list = [];
+
+            if (currentUser.role === 'teacher') {
+                document.getElementById('pageTitle').textContent = 'My Courses';
+                list = courses.filter(c => c.teacher === currentUser.username);
+            } else {
+                document.getElementById('pageTitle').textContent = 'Available courses';
+                list = courses;
+            }
+
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                if (currentUser.role === 'teacher') {
+                    grid.innerHTML = '<p class="empty-msg">No courses assigned yet. Contact admin to assign courses.</p>';
+                } else {
+                    grid.innerHTML = '<p class="empty-msg">No courses available yet.</p>';
+                }
+                return;
+            }
+
+            list.forEach((course, i) => {
+                const teacher = users.find(u => u.username === course.teacher);
+                const color   = colorList[i % colorList.length];
+                const tInit   = teacher
+                    ? teacher.fullname.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+                    : '?';
+
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.onclick = () => window.location.href = 'course.html?code=' + encodeURIComponent(course.code);
+
+                // Teacher card: show student count instead of teacher info
+                const bottomRow = currentUser.role === 'teacher'
+                    ? `<div class="teacher-row">
+                            <div class="t-avatar">👥</div>
+                            <div>
+                                <div class="t-name">${(course.students || []).length} student${(course.students||[]).length !== 1 ? 's' : ''} enrolled</div>
+                                <div class="t-role">Your course</div>
+                            </div>
+                        </div>`
+                    : (teacher ? `
+                        <div class="teacher-row">
+                            <div class="t-avatar">${tInit}</div>
+                            <div>
+                                <div class="t-name">${teacher.fullname}</div>
+                                <div class="t-role">Teacher</div>
+                            </div>
+                        </div>` : '');
+
+                card.innerHTML = `
+                    <div class="course-img ${color}">
+                        <div class="course-img-label">${course.name} – ${course.code}</div>
+                    </div>
+                    <div class="course-body">
+                        <h4>${course.name}</h4>
+                        <div class="ccode">${course.code}</div>
+                        <p class="cdesc">${course.description || 'At the end of this course you will have an understanding of the basics.'}</p>
+                        ${bottomRow}
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        loadCourses();
+    </script>
+</body>
+</html>

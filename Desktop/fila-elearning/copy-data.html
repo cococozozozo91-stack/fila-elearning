@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy Data - Fila eLearning Admin</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');else if(u.role!=='admin')window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="logo-loader.js"></script>
+    <style>
+        body { background: #f0f2f8; font-family: 'Segoe UI', Arial, sans-serif; }
+
+        /* ── Hero ── */
+        .page-hero {
+            background: linear-gradient(135deg,#0d0d1a 0%,#1a1a3e 40%,#0f3460 100%);
+            border-radius: 20px;
+            padding: 1.8rem 2.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 8px 32px rgba(15,52,96,0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-hero::before {
+            content:''; position:absolute;
+            width:240px;height:240px;border-radius:50%;
+            background:rgba(255,255,255,0.04);top:-70px;right:-50px;
+        }
+        .page-hero h1 { color:white; margin:0 0 0.2rem; font-size:1.6rem; position:relative;z-index:1; }
+        .page-hero p  { color:rgba(255,255,255,0.5); margin:0; font-size:0.88rem; position:relative;z-index:1; }
+        .hero-left { position:relative;z-index:1; }
+
+        /* ── Cards ── */
+        .cd-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            margin-bottom: 1.4rem;
+        }
+        .cd-card-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .cdh-blue   { background: linear-gradient(135deg,#1a6fc4,#56ccf2); }
+        .cdh-green  { background: linear-gradient(135deg,#11998e,#38ef7d); }
+        .cdh-purple { background: linear-gradient(135deg,#7b2ff7,#f107a3); }
+        .cd-card-body { padding: 1.4rem 1.5rem; }
+        .cd-card-body p { color:#7f8c8d; font-size:0.88rem; margin:0 0 1rem; }
+
+        /* ── Button row ── */
+        .btn-row {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .cd-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .cd-btn:hover { filter:brightness(1.08); transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.18); }
+        .cd-btn-green  { background:linear-gradient(135deg,#11998e,#38ef7d); color:white; }
+        .cd-btn-blue   { background:linear-gradient(135deg,#1a6fc4,#56ccf2); color:white; }
+        .cd-btn-orange { background:linear-gradient(135deg,#f7971e,#ffd200); color:white; }
+        .cd-btn-purple { background:linear-gradient(135deg,#7b2ff7,#f107a3); color:white; }
+        .cd-btn-red    { background:linear-gradient(135deg,#e74c3c,#c0392b); color:white; }
+
+        /* ── Copy row ── */
+        .copy-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .copy-row label { font-weight: 700; font-size: 0.85rem; color: #2c3e50; }
+        .copy-row-right { display:flex; align-items:center; gap:0.6rem; }
+        .copied-msg {
+            display: none;
+            background: linear-gradient(135deg,#11998e,#38ef7d);
+            color: white;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* ── Textarea ── */
+        .data-area {
+            width: 100%;
+            height: 160px;
+            padding: 0.9rem 1rem;
+            border: 2px solid #e8ecf4;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            color: #2c3e50;
+            background: #f8faff;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        .data-area:focus { outline:none; border-color:#3498db; background:white; }
+
+        /* ── Warning box ── */
+        .warning-box {
+            background: linear-gradient(135deg,#fef9e7,#fdebd0);
+            border-left: 4px solid #f39c12;
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+            color: #935116;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        /* ── Back button ── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.4rem;
+            background: white;
+            color: #0f3460;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            border: 2px solid #e8ecf4;
+        }
+        .back-btn:hover { background:#0f3460; color:white; border-color:#0f3460; transform:translateY(-1px); }
+
+        /* ── Logout btn ── */
+        .btn-logout {
+            background: linear-gradient(135deg,#e74c3c,#c0392b);
+            color: white; border: none; padding: 0.45rem 1.1rem;
+            border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { filter:brightness(1.1); transform:translateY(-1px); }
+
+        /* ── Hero stat pills ── */
+        .hero-pill {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px; padding: 0.65rem 1.1rem;
+            text-align: center; min-width: 75px;
+        }
+        .hero-pill .pn { font-size:1.4rem; font-weight:800; color:white; line-height:1; }
+        .hero-pill .pl { font-size:0.65rem; color:rgba(255,255,255,0.5); margin-top:0.2rem; text-transform:uppercase; letter-spacing:0.06em; }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem;
+            background: linear-gradient(135deg,#0d0d1a,#0f3460);
+            color: white; padding: 0.8rem 1.4rem;
+            border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 9999; opacity: 0; transform: translateY(10px);
+            transition: all 0.3s ease; pointer-events: none;
+        }
+        .toast.show { opacity:1; transform:translateY(0); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning - Admin</span>
+            </div>
+            <div class="nav-links">
+                <a href="admin-dashboard.html">← Dashboard</a>
+            </div>
+            <div class="nav-right">
+                <button type="button" class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <!-- Hero -->
+        <div class="page-hero">
+            <div class="hero-left">
+                <h1>📋 Copy System Data</h1>
+                <p>Export, copy, and backup all system data</p>
+            </div>
+            <div id="copyHeroStats" style="display:flex;gap:0.7rem;flex-wrap:wrap;position:relative;z-index:1;"></div>
+        </div>
+
+        <!-- Users Card -->
+        <div class="cd-card">
+            <div class="cd-card-header cdh-blue">👥 Users</div>
+            <div class="cd-card-body">
+                <p>Select which users to load, then copy the text below.</p>
+                <div class="btn-row">
+                    <button type="button" class="cd-btn cd-btn-green"  onclick="loadData('all')">👥 All Users</button>
+                    <button type="button" class="cd-btn cd-btn-blue"   onclick="loadData('students')">🎓 Students Only</button>
+                    <button type="button" class="cd-btn cd-btn-orange" onclick="loadData('teachers')">👨‍🏫 Teachers Only</button>
+                </div>
+                <div class="copy-row">
+                    <label>Data:</label>
+                    <div class="copy-row-right">
+                        <button type="button" class="cd-btn cd-btn-purple" onclick="copyArea('usersArea','usersCopied')">📋 Copy All</button>
+                        <span id="usersCopied" class="copied-msg">✔ Copied!</span>
+                    </div>
+                </div>
+                <textarea id="usersArea" class="data-area" readonly placeholder="Click a button above to load data here..."></textarea>
+            </div>
+        </div>
+
+        <!-- Courses Card -->
+        <div class="cd-card">
+            <div class="cd-card-header cdh-green">📚 Courses</div>
+            <div class="cd-card-body">
+                <p>Load all course data into the text box below.</p>
+                <div class="btn-row">
+                    <button type="button" class="cd-btn cd-btn-green" onclick="loadData('courses')">📚 Load Courses</button>
+                </div>
+                <div class="copy-row">
+                    <label>Data:</label>
+                    <div class="copy-row-right">
+                        <button type="button" class="cd-btn cd-btn-purple" onclick="copyArea('coursesArea','coursesCopied')">📋 Copy All</button>
+                        <span id="coursesCopied" class="copied-msg">✔ Copied!</span>
+                    </div>
+                </div>
+                <textarea id="coursesArea" class="data-area" readonly placeholder="Click 'Load Courses' to load data here..."></textarea>
+            </div>
+        </div>
+
+        <!-- Backup Card -->
+        <div class="cd-card">
+            <div class="cd-card-header cdh-purple">💾 Backup &amp; Restore</div>
+            <div class="cd-card-body">
+                <p>Export all data to a JSON file or restore from a previous backup.</p>
+                <div class="btn-row">
+                    <button type="button" class="cd-btn cd-btn-green"  onclick="exportAllData()">⬇ Export JSON Backup</button>
+                    <button type="button" class="cd-btn cd-btn-blue"   onclick="document.getElementById('importFile').click()">⬆ Import from Backup</button>
+                </div>
+                <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+                <div class="warning-box">⚠️ Importing will replace ALL current data. Always export a backup first!</div>
+            </div>
+        </div>
+
+        <!-- Back button at bottom -->
+        <div style="text-align:center;padding:1.5rem 0 2.5rem;">
+            <a href="admin-dashboard.html" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // Hero stats
+        (function() {
+            const users   = JSON.parse(localStorage.getItem('users')   || '[]');
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const quizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+            const stats = [
+                { n: users.filter(u=>u.role==='student').length, l: 'Students' },
+                { n: users.filter(u=>u.role==='teacher').length, l: 'Teachers' },
+                { n: courses.length, l: 'Courses' },
+                { n: quizzes.length, l: 'Quizzes' },
+            ];
+            const el = document.getElementById('copyHeroStats');
+            if (el) el.innerHTML = stats.map(s => `<div class="hero-pill"><div class="pn">${s.n}</div><div class="pl">${s.l}</div></div>`).join('');
+        })();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function loadData(type) {
+            const users   = JSON.parse(localStorage.getItem('users')   || '[]');
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            let text = '';
+
+            if (type === 'all') {
+                text = 'ALL USERS\n' + '='.repeat(50) + '\n\n';
+                users.forEach((u, i) => {
+                    text += `${i+1}. ${u.role.toUpperCase()}\n`;
+                    text += `   ID    : ${u.username}\n`;
+                    text += `   Name  : ${u.fullname}\n`;
+                    text += `   Email : ${u.email}\n`;
+                    text += `   Pwd Changed: ${u.passwordChanged ? 'Yes' : 'No'}\n\n`;
+                });
+                if (!users.length) text += '(No users registered yet)\n';
+                document.getElementById('usersArea').value = text;
+
+            } else if (type === 'students') {
+                const list = users.filter(u => u.role === 'student');
+                text = 'STUDENTS\n' + '='.repeat(50) + '\n\n';
+                list.forEach((u, i) => {
+                    text += `${i+1}. ID: ${u.username}  |  Name: ${u.fullname}  |  Email: ${u.email}\n`;
+                });
+                if (!list.length) text += '(No students registered yet)\n';
+                document.getElementById('usersArea').value = text;
+
+            } else if (type === 'teachers') {
+                const list = users.filter(u => u.role === 'teacher');
+                text = 'TEACHERS\n' + '='.repeat(50) + '\n\n';
+                list.forEach((u, i) => {
+                    text += `${i+1}. ID: ${u.username}  |  Name: ${u.fullname}  |  Email: ${u.email}\n`;
+                });
+                if (!list.length) text += '(No teachers registered yet)\n';
+                document.getElementById('usersArea').value = text;
+
+            } else if (type === 'courses') {
+                text = 'COURSES\n' + '='.repeat(50) + '\n\n';
+                courses.forEach((c, i) => {
+                    const teacher = users.find(u => u.username === c.teacher);
+                    text += `${i+1}. ${c.name} (${c.code})\n`;
+                    text += `   Teacher  : ${teacher ? teacher.fullname : c.teacher}\n`;
+                    text += `   Students : ${(c.students||[]).length}\n`;
+                    text += `   Desc     : ${c.description || 'N/A'}\n\n`;
+                });
+                if (!courses.length) text += '(No courses created yet)\n';
+                document.getElementById('coursesArea').value = text;
+            }
+        }
+
+        function copyArea(areaId, msgId) {
+            const area = document.getElementById(areaId);
+            if (!area.value.trim()) { showToast('⚠️ No data to copy. Load data first.'); return; }
+            navigator.clipboard.writeText(area.value).then(() => {
+                showCopied(msgId);
+                showToast('✅ Copied to clipboard!');
+            }).catch(() => {
+                area.select();
+                document.execCommand('copy');
+                showCopied(msgId);
+                showToast('✅ Copied!');
+            });
+        }
+
+        function showCopied(msgId) {
+            const msg = document.getElementById(msgId);
+            msg.style.display = 'inline';
+            setTimeout(() => msg.style.display = 'none', 2500);
+        }
+
+        function exportAllData() {
+            const data = {
+                users:   JSON.parse(localStorage.getItem('users')   || '[]'),
+                courses: JSON.parse(localStorage.getItem('courses') || '[]'),
+                gallery: JSON.parse(localStorage.getItem('gallery') || '[]'),
+                quizzes: JSON.parse(localStorage.getItem('quizzes') || '[]'),
+                exportedAt: new Date().toISOString(),
+                exportedBy: currentUser.username
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url  = URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            a.href = url;
+            a.download = `fila-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✅ Backup exported successfully!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!confirm('⚠️ This will replace ALL current data! Are you sure?')) { event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.users)   localStorage.setItem('users',   JSON.stringify(data.users));
+                    if (data.courses) localStorage.setItem('courses', JSON.stringify(data.courses));
+                    if (data.gallery) localStorage.setItem('gallery', JSON.stringify(data.gallery));
+                    if (data.quizzes) localStorage.setItem('quizzes', JSON.stringify(data.quizzes));
+                    showToast('✅ Data imported! Refreshing...');
+                    setTimeout(() => location.reload(), 1500);
+                } catch { showToast('❌ Invalid file format!'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function logout() {
+            if (confirm('Do you want to log out?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Fila eLearning</title>
+    <link rel="stylesheet" href="auth.css">
+    <script src="logo-loader.js"></script>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="logo-section">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <h2>Fila eLearning</h2>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="pw-wrap" style="position:relative;">
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required style="padding-right:2.8rem;">
+                        <button type="button" onclick="togglePassword('password')" style="position:absolute;right:0.7rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;line-height:1;">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="init-admin.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const btn = field.nextElementSibling;
+            if (field.type === 'password') { field.type = 'text'; btn.textContent = '🙈'; }
+            else { field.type = 'password'; btn.textContent = '👁️'; }
+        }
+    </script>
+</body>
+</html>

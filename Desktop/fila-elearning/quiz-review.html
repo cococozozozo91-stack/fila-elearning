@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Review - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="logo-loader.js"></script>
+    <style>
+        .review-container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .review-header { background: white; border-radius: 8px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .review-header h1 { margin: 0; color: #2c3e50; font-size: 1.4rem; }
+        .score-badge { background: #3498db; color: white; padding: 0.5rem 1.2rem; border-radius: 20px; font-weight: 700; font-size: 1.1rem; }
+        .score-badge.high { background: #27ae60; }
+        .score-badge.mid { background: #f39c12; }
+        .score-badge.low { background: #e74c3c; }
+        .question-card { background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.07); border-left: 5px solid #ddd; }
+        .question-card.correct { border-left-color: #27ae60; }
+        .question-card.wrong { border-left-color: #e74c3c; }
+        .question-card.skipped { border-left-color: #f39c12; }
+        .q-number { font-size: 0.8rem; color: #999; margin-bottom: 0.4rem; }
+        .q-text { font-size: 1rem; font-weight: 600; color: #2c3e50; margin-bottom: 1rem; }
+        .q-image { max-width: 100%; max-height: 200px; border-radius: 6px; margin-bottom: 1rem; display: block; }
+        .options-list { list-style: none; padding: 0; margin: 0; }
+        .options-list li { padding: 0.5rem 0.75rem; border-radius: 4px; margin-bottom: 0.4rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+        .opt-correct { background: #d5f5e3; color: #1e8449; font-weight: 600; }
+        .opt-wrong { background: #fdecea; color: #c0392b; }
+        .opt-normal { background: #f8f9fa; color: #555; }
+        .result-tag { font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 10px; margin-left: auto; }
+        .tag-correct { background: #d5f5e3; color: #27ae60; }
+        .tag-wrong { background: #fdecea; color: #e74c3c; }
+        .tag-skipped { background: #fef9e7; color: #f39c12; }
+        .summary-bar { display: flex; gap: 1.5rem; flex-wrap: wrap; background: white; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
+        .summary-item { text-align: center; }
+        .summary-item .num { font-size: 1.6rem; font-weight: 700; }
+        .summary-item .lbl { font-size: 0.8rem; color: #888; }
+        .num-correct { color: #27ae60; }
+        .num-wrong { color: #e74c3c; }
+        .num-skipped { color: #f39c12; }
+        .back-btn { display: inline-block; background: #3498db; color: white; padding: 0.7rem 1.5rem; border-radius: 4px; text-decoration: none; margin-bottom: 1.5rem; }
+        .no-quiz { text-align: center; padding: 3rem; background: white; border-radius: 8px; color: #888; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html" class="active">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-menu">
+                    <div id="userMenuButton" onclick="toggleUserMenu()" style="display:flex;align-items:center;position:relative;padding:0.4rem 0.6rem;cursor:pointer;background:transparent;">
+                        <div class="user-avatar" id="userAvatar" style="width:35px;height:35px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.85rem;">U</div>
+
+                        <div id="userDropdown" style="display:none;position:absolute;top:50px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000;">
+                            <a href="#" onclick="event.preventDefault();toggleUserMenu();" style="display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;">Profile</a>
+                            <a href="javascript:void(0)" onclick="logout()" style="display:block;padding:0.75rem 1rem;color:#e74c3c;text-decoration:none;font-weight:500;">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="review-container">
+            <div id="reviewContent"></div>
+            <a href="javascript:void(0)" onclick="goBack()" class="back-btn" style="margin-top:1.5rem;">← Back</a>
+        </div>
+    </main>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (!currentUser) { window.location.href = 'login.html'; }
+        else if (currentUser.role === 'admin') { window.location.href = 'admin-dashboard.html'; }
+
+        // Set avatar initials
+        const initials = (currentUser.fullname || 'U').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+        const avatarEl = document.getElementById('userAvatar');
+        if (avatarEl) avatarEl.textContent = initials;
+        const dropdownName = document.getElementById('dropdownName');
+        if (dropdownName) dropdownName.textContent = currentUser.fullname || 'Profile';
+
+        function goBack() {
+            window.location.href = `quiz-info.html?course=${encodeURIComponent(courseId)}&quiz=${encodeURIComponent(quizId)}`;
+        }
+
+        function toggleUserMenu() {
+            const d = document.getElementById('userDropdown');
+            if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        }
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('userMenuButton');
+            const dd = document.getElementById('userDropdown');
+            if (dd && btn && !btn.contains(e.target)) dd.style.display = 'none';
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course') || localStorage.getItem('currentQuizCourse') || '';
+        const quizId   = urlParams.get('quiz')   || localStorage.getItem('currentQuizId')   || '';
+
+        const allQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+        const quiz = allQuizzes.find(q => String(q.id) === String(quizId) || q.title === quizId);
+        const courseTitle = quiz ? quiz.title : 'Quiz';
+        const username = currentUser ? currentUser.username : '';
+        // Try per-student key first, fall back to generic
+        const studentAnswers = JSON.parse(
+            localStorage.getItem(`quizAnswers_${courseId}_${quizId}_${username}`) ||
+            localStorage.getItem(`quizAnswers_${courseId}_${quizId}`) || '{}'
+        );
+        const grade = localStorage.getItem(`quizGrade_${courseId}_${quizId}_${username}`)
+                   || localStorage.getItem(`quizGrade_${courseId}_${quizId}`) || '?';
+        const submitTime = localStorage.getItem(`quizSubmitTime_${courseId}_${quizId}_${username}`)
+                        || localStorage.getItem(`quizSubmitTime_${courseId}_${quizId}`) || '';
+        const totalMarks = quiz ? (quiz.totalMarks || (quiz.questions ? quiz.questions.length : 0)) : 0;
+
+        const content = document.getElementById('reviewContent');
+
+        if (!courseId || (!localStorage.getItem(`quizSubmitted_${courseId}_${quizId}_${username}`) && !localStorage.getItem(`quizSubmitted_${courseId}_${quizId}`))) {
+            content.innerHTML = '<div class="no-quiz"><h2>No quiz submission found.</h2><p>Please complete a quiz first.</p></div>';
+        } else {
+            const questions = quiz ? (quiz.questions || []) : [];
+
+            let correct = 0, wrong = 0, skipped = 0;
+
+            // Build score badge class
+            const gradeNum = parseInt(grade);
+            const pct = totalMarks > 0 ? Math.round((gradeNum / totalMarks) * 100) : 0;
+            const badgeClass = pct >= 80 ? 'high' : pct >= 60 ? 'mid' : 'low';
+
+            // Header
+            let html = `
+                <div class="review-header">
+                    <div>
+                        <h1>📋 ${courseTitle} — Answer Review</h1>
+                        <div style="color:#888;font-size:0.85rem;margin-top:0.3rem;">Submitted: ${submitTime}</div>
+                    </div>
+                    <div class="score-badge ${badgeClass}">${grade} / ${totalMarks}</div>
+                </div>
+            `;
+
+            if (questions.length === 0) {
+                // No questions stored — show only student answers
+                html += `<div style="background:white;border-radius:8px;padding:1.5rem;box-shadow:0 2px 6px rgba(0,0,0,0.07);">
+                    <p style="color:#888;">Question details are not available for this quiz. Here are your recorded answers:</p>
+                    <ul style="list-style:none;padding:0;">`;
+                Object.entries(studentAnswers).forEach(([key, val]) => {
+                    html += `<li style="padding:0.5rem 0;border-bottom:1px solid #f0f0f0;">
+                        <strong>${key.toUpperCase()}:</strong> Your answer: <span style="color:#3498db;font-weight:600;">${val}</span>
+                    </li>`;
+                });
+                html += `</ul></div>`;
+            } else {
+                // Count results
+                questions.forEach((q, i) => {
+                    const key = `q${i + 1}`;
+                    const studentAns = studentAnswers[key];
+                    if (!studentAns) skipped++;
+                    else if (studentAns === q.correct) correct++;
+                    else wrong++;
+                });
+
+                // Summary bar
+                html += `
+                    <div class="summary-bar">
+                        <div class="summary-item"><div class="num num-correct">${correct}</div><div class="lbl">Correct</div></div>
+                        <div class="summary-item"><div class="num num-wrong">${wrong}</div><div class="lbl">Wrong</div></div>
+                        <div class="summary-item"><div class="num num-skipped">${skipped}</div><div class="lbl">Skipped</div></div>
+                        <div class="summary-item"><div class="num" style="color:#3498db;">${questions.length}</div><div class="lbl">Total</div></div>
+                    </div>
+                `;
+
+                // Question cards
+                questions.forEach((q, i) => {
+                    const key = `q${i + 1}`;
+                    const studentAns = studentAnswers[key];
+                    const isCorrect = studentAns === q.correct;
+                    const isSkipped = !studentAns;
+                    const cardClass = isSkipped ? 'skipped' : isCorrect ? 'correct' : 'wrong';
+                    const tag = isSkipped
+                        ? '<span class="result-tag tag-skipped">⚠ Skipped</span>'
+                        : isCorrect
+                            ? '<span class="result-tag tag-correct">✔ Correct</span>'
+                            : '<span class="result-tag tag-wrong">✗ Wrong</span>';
+
+                    html += `<div class="question-card ${cardClass}">
+                        <div class="q-number">Question ${i + 1}</div>
+                        <div class="q-text">${q.text}</div>
+                        ${q.image ? `<img src="${q.image}" class="q-image" alt="Question image">` : ''}
+                        <ul class="options-list">`;
+
+                    ['A','B','C','D'].forEach(opt => {
+                        if (!q.options || !q.options[opt]) return;
+                        const isCorrectOpt = opt === q.correct;
+                        const isStudentOpt = opt === studentAns;
+                        let cls = 'opt-normal';
+                        let icon = '';
+                        if (isCorrectOpt) { cls = 'opt-correct'; icon = '✔ '; }
+                        else if (isStudentOpt && !isCorrectOpt) { cls = 'opt-wrong'; icon = '✗ '; }
+                        html += `<li class="${cls}">${icon}<strong>${opt}.</strong> ${q.options[opt]}
+                            ${isCorrectOpt ? '<span class="result-tag tag-correct" style="margin-left:auto;">Correct Answer</span>' : ''}
+                            ${isStudentOpt && !isCorrectOpt ? '<span class="result-tag tag-wrong" style="margin-left:auto;">Your Answer</span>' : ''}
+                        </li>`;
+                    });
+
+                    html += `</ul>`;
+                    if (!isSkipped && !isCorrect) {
+                        html += `<div style="margin-top:0.75rem;font-size:0.9rem;color:#888;">Correct answer: <strong style="color:#27ae60;">${q.correct}. ${q.options[q.correct] || ''}</strong></div>`;
+                    }
+                    if (q.explanation) {
+                        html += `<div style="margin-top:0.75rem;padding:0.75rem;background:#f0fdf4;border-left:3px solid #27ae60;border-radius:4px;font-size:0.9rem;color:#2c3e50;">
+                            <strong style="color:#27ae60;">💡 Explanation:</strong> ${q.explanation}
+                        </div>`;
+                    }
+                    html += `</div>`;
+                });
+            }
+
+            content.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

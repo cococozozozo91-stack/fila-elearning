@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Quiz Code - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="quiz-code.css">
+    <style>
+        body {
+            background-color: rgba(0, 0, 0, 0.3);
+        }
+        .code-entry-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: transparent;
+        }
+        .code-entry-box {
+            background: white;
+            max-width: 600px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            padding: 2rem;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+        .close-btn:hover {
+            color: #333;
+        }
+        .code-entry-box h1 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+        .password-section {
+            margin-bottom: 1.5rem;
+        }
+        .password-section h2 {
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .password-section p {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .time-limit-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .time-limit-section h3 {
+            font-size: 0.95rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .time-limit-section p {
+            color: #555;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .submit-code-btn {
+            background: #5b7fa8;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+        }
+        .submit-code-btn:hover {
+            background: #4a6a8f;
+        }
+        .cancel-btn {
+            background: #95a5a6;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .cancel-btn:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html" class="active">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-menu">
+                    <div id="userMenuButton" onclick="toggleUserMenu()" style="display:flex;align-items:center;position:relative;padding:0.4rem 0.6rem;cursor:pointer;background:transparent;">
+                        <div class="user-avatar" id="userAvatar" style="width:35px;height:35px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.85rem;">U</div>
+
+                        <div id="userDropdown" style="display:none;position:absolute;top:50px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000;">
+                            <a href="#" onclick="event.preventDefault();toggleUserMenu();" style="display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;">Profile</a>
+                            <a href="javascript:void(0)" onclick="logout()" style="display:block;padding:0.75rem 1rem;color:#e74c3c;text-decoration:none;font-weight:500;">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="code-entry-container">
+            <div class="code-entry-box">
+                <button class="close-btn" onclick="window.location.href='quiz-info.html'">✕</button>
+                <h1>Start attempt</h1>
+                
+                <div class="password-section">
+                    <h2>Password</h2>
+                    <p>To attempt this quiz you need to know the quiz password</p>
+                    
+                    <form id="codeForm">
+                        <div class="form-group">
+                            <label for="quizCode">Quiz password</label>
+                            <input type="text" id="quizCode" name="quizCode" placeholder="" required>
+                        </div>
+                        
+                        <div id="errorMessage" class="error-message" style="display:none;">
+                            Invalid code. Please try again.
+                        </div>
+                        
+                        <div class="time-limit-section">
+                            <h3>Time limit</h3>
+                            <p>Your attempt will have a time limit of 20 mins. When you start, the timer will begin to count down and cannot be paused. You must finish your attempt before it expires. Are you sure you wish to start now?</p>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button type="submit" class="submit-code-btn">Start attempt</button>
+                            <a href="quiz-info.html" class="cancel-btn">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="quiz-code.js"></script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Info - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');else if(u.role==='admin')window.location.replace('admin-dashboard.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="quiz-info.css?v=4">
+    <style>
+        .qi-card h1 { font-size: 34px !important; }
+        .qi-desc, .qi-password-notice { font-size: 20px !important; line-height: 1.9 !important; }
+        .qi-meta { font-size: 20px !important; }
+        .qi-meta p { margin: 10px 0 !important; }
+        .qi-attempt-btn { font-size: 20px !important; padding: 14px 36px !important; }
+        .back-link { font-size: 18px !important; }
+        .qi-breadcrumb { font-size: 16px !important; }
+        .qi-card { padding: 48px 56px !important; }
+        .qi-result-card { padding: 48px 56px !important; }
+        .qi-result-card h2 { font-size: 24px !important; }
+        .qi-grade-score { font-size: 3rem !important; }
+        .qi-grade-label { font-size: 16px !important; }
+        .qi-info-table { font-size: 18px !important; }
+        .qi-prev-title { font-size: 18px !important; }
+        .qi-attempts-table { font-size: 17px !important; }
+        .qi-attempts-table thead th { font-size: 17px !important; padding: 0.8rem 1rem !important; }
+        .qi-attempts-table tbody td { padding: 0.8rem 1rem !important; }
+    </style>
+    <script src="logo-loader.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-menu">
+                    <div id="userMenuButton" onclick="toggleUserMenu()" class="user-menu-btn">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div id="userDropdown" class="user-dropdown">
+                            <a href="#" onclick="event.preventDefault();toggleUserMenu();" id="dropdownName">Profile</a>
+                            <a href="javascript:void(0)" onclick="logout()" class="logout-link">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="qi-breadcrumb">
+            <a href="my-courses.html">My Courses</a> ›
+            <a href="#" id="courseLink">Course</a> ›
+            <span id="quizBreadcrumb">Quiz</span>
+        </div>
+
+        <!-- Not yet submitted -->
+        <div id="quizNotSubmitted">
+            <div class="qi-card">
+                <h1 id="quizTitle">Loading...</h1>
+                <p class="qi-desc" id="quizDescription"></p>
+                <div id="attemptBtnWrap">
+                    <button type="button" class="qi-attempt-btn" onclick="showPasswordModal()">Attempt quiz</button>
+                </div>
+                <p class="qi-password-notice" id="passwordNotice"></p>
+                <div class="qi-meta">
+                    <p><strong>Time limit:</strong> <span id="timeLimitDisplay">—</span></p>
+                    <p><strong>Grading method:</strong> Highest grade</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submitted view -->
+        <div id="quizSubmittedView" style="display:none;">
+            <div class="qi-result-card">
+                <h2>✅ Your Result</h2>
+                <div class="qi-grade-box">
+                    <div class="qi-grade-score"><span id="displayFinalGrade">—</span>/<span id="displayTotalMarks">—</span></div>
+                    <div class="qi-grade-label">Your final grade</div>
+                    <div class="qi-grade-bar-wrap">
+                        <div class="qi-grade-bar" id="gradeBar" style="width:0%"></div>
+                    </div>
+                </div>
+                <table class="qi-info-table">
+                    <tr><td>⏱ Time limit</td><td id="timeLimitDisplay2">—</td></tr>
+                    <tr><td>📊 Grading method</td><td>Highest grade</td></tr>
+                </table>
+                <p class="qi-prev-title">Previous Attempts</p>
+                <table class="qi-attempts-table">
+                    <thead>
+                        <tr>
+                            <th>Attempt</th>
+                            <th>State</th>
+                            <th>Grade / <span id="totalMarksHeader">—</span></th>
+                            <th>Review</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>
+                                <span class="status-finished">Finished</span><br>
+                                <span class="submit-time" id="submittedTime">—</span>
+                            </td>
+                            <td id="finalGrade">—</td>
+                            <td>
+                                <a href="javascript:void(0)" onclick="viewAttempt()" id="viewAttemptBtn" style="color:#2756c5;font-weight:600;text-decoration:none;">View</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <a href="javascript:void(0)" onclick="goBackToCourse()" class="back-link">← Back to Course</a>
+    </main>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="qi-modal-overlay">
+        <div class="qi-modal">
+            <div class="qi-modal-header">
+                <h3>🔐 Start Attempt</h3>
+                <button type="button" class="qi-modal-close" onclick="closePasswordModal()">✕</button>
+            </div>
+            <div class="qi-modal-body">
+                <div id="passwordError" class="qi-modal-error">Invalid password. Please try again.</div>
+                <label for="quizPassword">Quiz Password</label>
+                <input type="text" id="quizPassword" placeholder="Enter quiz password..." autocomplete="off">
+                <div class="qi-modal-notice" id="timeLimitNotice">
+                    Your attempt will be timed. Once started, the timer cannot be paused.
+                </div>
+            </div>
+            <div class="qi-modal-footer">
+                <button type="button" class="btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                <button type="button" class="btn-primary" onclick="submitPassword()">Start Attempt</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+if (!currentUser) window.location.replace('login.html');
+
+if (currentUser && currentUser.role === 'teacher') {
+    document.getElementById('navLinks').innerHTML = `
+        <a href="home.html">Home</a>
+        <a href="teacher-dashboard.html">My Dashboard</a>`;
+}
+
+if (currentUser) {
+    const names = (currentUser.fullname || 'U').trim().split(' ');
+    const initials = names.length >= 2 ? names[0][0] + names[names.length-1][0] : names[0][0];
+    const av = document.getElementById('userAvatar');
+    if (av) av.textContent = initials.toUpperCase();
+    const dn = document.getElementById('dropdownName');
+    if (dn) dn.textContent = currentUser.fullname || 'Profile';
+}
+
+window._timeOffset = 0;
+(async function() {
+    const apis = [
+        () => fetch('https://worldtimeapi.org/api/timezone/Asia/Riyadh').then(r=>r.json()).then(d=>new Date(d.datetime)),
+        () => fetch('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Riyadh').then(r=>r.json()).then(d=>new Date(d.dateTime)),
+    ];
+    for (const api of apis) {
+        try { const t = await api(); if (!isNaN(t)) { window._timeOffset = t - new Date(); return; } } catch(e) {}
+    }
+})();
+
+const urlParams = new URLSearchParams(window.location.search);
+const courseId = urlParams.get('course') || '';
+const quizId   = urlParams.get('quiz') || '';
+
+const allQuizzes = JSON.parse(localStorage.getItem('quizzes') || '[]');
+const quiz = allQuizzes.find(q => String(q.id) === String(quizId) || q.title === quizId);
+
+if (quiz) {
+    document.getElementById('quizTitle').textContent = quiz.title;
+    document.title = quiz.title + ' - Fila eLearning';
+    document.getElementById('courseLink').href = `course.html?code=${encodeURIComponent(courseId)}`;
+    document.getElementById('courseLink').textContent = courseId;
+    document.getElementById('quizBreadcrumb').textContent = quiz.title;
+
+    const tl = quiz.timeLimit ? quiz.timeLimit + ' mins' : 'No time limit';
+    document.getElementById('timeLimitDisplay').textContent = tl;
+    document.getElementById('timeLimitDisplay2').textContent = tl;
+    document.getElementById('timeLimitNotice').textContent =
+        quiz.timeLimit
+            ? `Your attempt will have a time limit of ${quiz.timeLimit} mins. Once started, the timer cannot be paused. Are you sure you want to start?`
+            : 'This quiz has no time limit. Are you sure you want to start?';
+
+    const desc = document.getElementById('quizDescription');
+    if (desc) desc.textContent = quiz.description || '';
+
+    const passNotice = document.getElementById('passwordNotice');
+    if (passNotice) passNotice.textContent = quiz.password ? 'To attempt this quiz you need to know the quiz password.' : '';
+
+    const totalMarks = quiz.totalMarks || (quiz.questions ? quiz.questions.length : 0);
+    document.getElementById('totalMarksHeader').textContent = totalMarks;
+    document.getElementById('displayTotalMarks').textContent = totalMarks;
+}
+
+const username = currentUser ? currentUser.username : '';
+const submitted = localStorage.getItem(`quizSubmitted_${courseId}_${quizId}_${username}`)
+               || localStorage.getItem(`quizSubmitted_${courseId}_${quizId}`);
+
+if (currentUser && currentUser.role === 'teacher') {
+    document.getElementById('quizNotSubmitted').style.display = 'block';
+    document.getElementById('quizSubmittedView').style.display = 'none';
+    const wrap = document.getElementById('attemptBtnWrap');
+    if (wrap) wrap.innerHTML = `<div style="background:#fff8e1;border:2px solid #f9ca24;border-radius:6px;padding:0.8rem 1rem;color:#7d6608;font-size:0.88rem;font-weight:600;margin-bottom:1rem;">👁 Teacher Preview — Students will see the Attempt Quiz button here.</div>`;
+} else if (submitted) {
+    document.getElementById('quizNotSubmitted').style.display = 'none';
+    document.getElementById('quizSubmittedView').style.display = 'block';
+    const score = localStorage.getItem(`quizGrade_${courseId}_${quizId}_${username}`)
+               || localStorage.getItem(`quizGrade_${courseId}_${quizId}`) || '0';
+    const totalMarks = quiz ? (quiz.totalMarks || (quiz.questions ? quiz.questions.length : 0)) : 0;
+    const submitTime = localStorage.getItem(`quizSubmitTime_${courseId}_${quizId}_${username}`)
+                    || localStorage.getItem(`quizSubmitTime_${courseId}_${quizId}`) || '';
+    document.getElementById('finalGrade').textContent = score;
+    document.getElementById('displayFinalGrade').textContent = score;
+    if (submitTime) document.getElementById('submittedTime').textContent = 'Submitted ' + submitTime;
+    const pct = totalMarks > 0 ? Math.round((parseInt(score)||0) / totalMarks * 100) : 0;
+    document.getElementById('gradeBar').style.width = pct + '%';
+    document.getElementById('viewAttemptBtn').style.display = 'inline';
+}
+
+function showPasswordModal() {
+    if (submitted) { showToast('You have already submitted this quiz.', 'error'); return; }
+    if (quiz) {
+        const now = new Date(new Date().getTime() + (window._timeOffset || 0));
+        if (quiz.startDate && quiz.startTime) {
+            const open = new Date(`${quiz.startDate}T${quiz.startTime}`);
+            if (now < open) { showToast(`Quiz opens: ${quiz.startDate} ${quiz.startTime}`, 'error'); return; }
+        }
+        if (quiz.endDate && quiz.endTime) {
+            const close = new Date(`${quiz.endDate}T${quiz.endTime}`);
+            if (now > close) { showToast(`Quiz closed: ${quiz.endDate} ${quiz.endTime}`, 'error'); return; }
+        }
+    }
+    document.getElementById('passwordModal').classList.add('open');
+    document.getElementById('quizPassword').focus();
+}
+
+function closePasswordModal() {
+    document.getElementById('passwordModal').classList.remove('open');
+    document.getElementById('quizPassword').value = '';
+    document.getElementById('passwordError').style.display = 'none';
+}
+
+function submitPassword() {
+    const entered = document.getElementById('quizPassword').value.trim();
+    if (quiz && quiz.password && entered !== quiz.password) {
+        document.getElementById('passwordError').style.display = 'block';
+        return;
+    }
+    localStorage.setItem('currentQuizCourse', courseId);
+    localStorage.setItem('currentQuizId', quizId);
+    window.location.href = `quiz-attempt.html?course=${encodeURIComponent(courseId)}&quiz=${encodeURIComponent(quizId)}`;
+}
+
+function viewAttempt() {
+    window.location.href = `quiz-review.html?course=${encodeURIComponent(courseId)}&quiz=${encodeURIComponent(quizId)}`;
+}
+
+function goBackToCourse() {
+    window.location.href = `course.html?code=${encodeURIComponent(courseId)}`;
+}
+
+function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast show' + (type ? ' '+type : '');
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+
+function toggleUserMenu() {
+    const d = document.getElementById('userDropdown');
+    if (d) d.style.display = d.style.display === 'none' ? 'block' : 'none';
+}
+
+function logout() {
+    localStorage.removeItem('currentUser');
+    window.location.href = 'login.html';
+}
+
+document.addEventListener('click', function(e) {
+    const btn = document.getElementById('userMenuButton');
+    const dd = document.getElementById('userDropdown');
+    if (dd && btn && !btn.contains(e.target)) dd.style.display = 'none';
+});
+
+document.getElementById('quizPassword').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitPassword();
+});
+    </script>
+</body>
+</html>

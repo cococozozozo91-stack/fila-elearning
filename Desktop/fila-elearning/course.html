@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear algebra => Math 3043 - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="course.css">
+    <script src="logo-loader.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html" class="active">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-menu">
+                    <div id="userMenuButton" onclick="toggleUserMenu()" style="display:flex;align-items:center;position:relative;padding:0.4rem 0.6rem;cursor:pointer;background:transparent;">
+                        <div class="user-avatar" id="userAvatar" style="width:35px;height:35px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.85rem;">U</div>
+
+                        <div id="userDropdown" style="display:none;position:absolute;top:50px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000;">
+                            <a href="#" onclick="event.preventDefault();toggleUserMenu();" style="display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;" id="dropdownName">Profile</a>
+                            <a href="javascript:void(0)" onclick="logout()" style="display:block;padding:0.75rem 1rem;color:#e74c3c;text-decoration:none;font-weight:500;">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container" style="max-width:900px;padding:0;">
+        <!-- Tabs (blue bar) -->
+        <div class="course-tabs">
+            <a href="#" class="tab active">Course</a>
+            <a href="#" class="tab">Grades</a>
+            <a href="#" class="tab">Competencies</a>
+        </div>
+
+        <!-- Course name -->
+        <div class="course-name-heading" id="courseTitle"></div>
+
+        <!-- Content -->
+        <div class="course-content" id="courseContent"></div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-container">
+                <div class="footer-left"><a href="#">Contact us</a></div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script src="course.js"></script>
+</body>
+</html>

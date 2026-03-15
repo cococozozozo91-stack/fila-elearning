@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Submitted - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="quiz-submit.css">
+    <script src="logo-loader.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html" class="active">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-menu">
+                    <div id="userMenuButton" onclick="toggleUserMenu()" style="display:flex;align-items:center;position:relative;padding:0.4rem 0.6rem;cursor:pointer;background:transparent;">
+                        <div class="user-avatar" id="userAvatar" style="width:35px;height:35px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.85rem;">U</div>
+
+                        <div id="userDropdown" style="display:none;position:absolute;top:50px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000;">
+                            <a href="#" onclick="event.preventDefault();toggleUserMenu();" style="display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;">Profile</a>
+                            <a href="javascript:void(0)" onclick="logout()" style="display:block;padding:0.75rem 1rem;color:#e74c3c;text-decoration:none;font-weight:500;">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="submit-container">
+            <div class="submit-box">
+                <div class="success-icon">✓</div>
+                <h1>Quiz Submitted Successfully!</h1>
+                <h2 id="courseName" class="course-name"></h2>
+                <p class="submit-message">Your exam has been submitted and is being graded.</p>
+                
+                <div class="result-summary">
+                    <h2>Quiz Results</h2>
+                    <div class="grade-display">
+                        <div class="grade-circle">
+                            <span class="grade-score" id="gradeScore">85</span>
+                            <span class="grade-percent">%</span>
+                        </div>
+                        <div class="grade-text">
+                            <span class="grade-label">Your Grade</span>
+                            <span class="grade-points" id="gradePoints">8.5 / 10.0</span>
+                        </div>
+                    </div>
+                    <p id="resultMessage" style="text-align:center;font-size:1.1rem;font-weight:600;margin-top:1rem;"></p>
+                    <div class="summary-row">
+                        <span>Opened:</span>
+                        <span id="quizOpened">—</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Closed:</span>
+                        <span id="quizClosed">—</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Time limit:</span>
+                        <span id="timeTaken"></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Questions answered:</span>
+                        <span id="questionsAnswered">10 of 10</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Correct answers:</span>
+                        <span id="correctAnswers" class="status-success">8 of 10</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Status:</span>
+                        <span class="status-graded">Graded</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="javascript:void(0)" onclick="goBackToCourse()" class="btn-primary">Back to Course</a>
+                    <a href="#" id="reviewLink" class="btn-primary" style="display:none;">Review Answers</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="quiz-submit.js"></script>
+</body>
+</html>

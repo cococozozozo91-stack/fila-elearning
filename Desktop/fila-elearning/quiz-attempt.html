@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Attempt - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="quiz-attempt.css?v=13">
+    <script src="logo-loader.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="timer-display">
+                <span>⏱️ Time remaining: <strong id="timer">--:--</strong></span>
+            </div>
+            <button type="button" class="menu-toggle" onclick="toggleMenu()" title="Zoom">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Fixed left sidebar -->
+    <div class="quiz-sidebar">
+        <div id="questionInfo" class="question-info-box">
+            <div class="side-q-num" id="sideQuestionNum">Question 1</div>
+            <div class="side-q-status" id="sideQuestionStatus">Not yet answered</div>
+            <div class="side-q-marks" id="sideQuestionMarks">Marks: 1</div>
+            <button type="button" class="flag-btn" id="sideFlagBtn" onclick="toggleFlagCurrent()">🚩 Flag</button>
+        </div>
+        <div class="question-nav" id="questionNav"></div>
+        <button type="button" class="finish-btn" onclick="finishAttempt()">Finish attempt</button>
+    </div>
+
+    <!-- Main content -->
+    <main class="quiz-container" id="quizContainer">
+        <div class="quiz-content">
+            <h1 class="quiz-title" id="quizTitle">Loading...</h1>
+            <div id="questionsWrapper"></div>
+            <div class="navigation-buttons">
+                <button type="button" class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>← Previous</button>
+                <button type="button" class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Zoom panel -->
+    <div class="side-menu" id="sideMenu">
+        <div class="zoom-row">
+            <span>🔍 Zoom</span><span id="zoomLevel">100%</span>
+        </div>
+        <div class="zoom-slider-row">
+            <button type="button" class="zoom-step-btn" onclick="applyZoom(Math.max(50,zoomLevel-10))">−</button>
+            <input type="range" min="50" max="150" value="100" id="zoomSlider" oninput="applyZoom(this.value)" aria-label="Zoom level">
+            <button type="button" class="zoom-step-btn" onclick="applyZoom(Math.min(150,zoomLevel+10))">+</button>
+        </div>
+    </div>
+
+    <script src="quiz-attempt.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Workspace files
+*.code-workspace
+
+# Excel files (if not needed)
+*.xls
+*.xlsx
+
+# Node modules (if using npm in future)
+node_modules/
+package-lock.json
+
+# Build files
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Courses - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u){window.location.replace('login.html');}else if(u.role==='admin'){window.location.replace('admin-dashboard.html');}else if(u.role==='teacher'){window.location.replace('teacher-dashboard.html');}})();</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="logo-loader.js"></script>
+    <style>
+        body { background: #f5f5f5; }
+
+        .notification-bell {
+            position: relative; cursor: pointer; font-size: 1.4rem; margin-right: 0.5rem;
+        }
+        .notification-bell .nbadge {
+            position: absolute; top: -5px; right: -6px;
+            background: #e74c3c; color: white; border-radius: 50%;
+            width: 16px; height: 16px; font-size: 0.65rem;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .user-avatar-btn {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #5b7fa8; color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 0.82rem; cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.3); position: relative;
+        }
+        .user-dropdown {
+            display: none; position: absolute; top: 42px; right: 0;
+            background: white; border: 1px solid #ddd; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); min-width: 180px; z-index: 1000;
+        }
+        .user-dropdown a {
+            display: block; padding: 0.75rem 1rem; color: #2c3e50;
+            text-decoration: none; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem;
+        }
+        .user-dropdown a:last-child { border-bottom: none; color: #e74c3c; }
+        .user-dropdown a:hover { background: #f8f9fa; }
+
+        .page-title { font-size: 1.8rem; color: #2c3e50; margin-bottom: 1.5rem; font-weight: 600; }
+
+        .overview-block {
+            background: white; border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08); padding: 1.5rem;
+        }
+        .overview-title { font-size: 1rem; font-weight: 600; color: #2c3e50; margin: 0 0 1rem; }
+
+        .filter-row {
+            display: flex; gap: 0.5rem; flex-wrap: wrap;
+            align-items: center; margin-bottom: 1.2rem;
+        }
+        .filter-pill {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            background: #3498db; color: white;
+            padding: 0.3rem 0.75rem; border-radius: 20px;
+            font-size: 0.82rem; font-weight: 600; cursor: pointer;
+            border: none;
+        }
+        .filter-pill .x { font-size: 0.75rem; opacity: 0.8; }
+        .filter-search {
+            padding: 0.35rem 0.8rem; border: 1px solid #ccc;
+            border-radius: 20px; font-size: 0.85rem; color: #2c3e50;
+            min-width: 160px;
+        }
+        .filter-search:focus { outline: none; border-color: #3498db; }
+        .filter-select {
+            padding: 0.35rem 0.8rem; border: 1px solid #ccc;
+            border-radius: 20px; font-size: 0.85rem; color: #2c3e50;
+            background: white; cursor: pointer;
+        }
+        .filter-select:focus { outline: none; border-color: #3498db; }
+
+        /* Course cards grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.2rem;
+        }
+        .course-card {
+            background: white; border-radius: 8px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+            border: 1px solid #e8e8e8;
+        }
+        .course-card:hover { transform: translateY(-3px); box-shadow: 0 5px 14px rgba(0,0,0,0.14); }
+
+        .course-img {
+            height: 120px; position: relative; overflow: hidden;
+        }
+        .course-img-label {
+            position: absolute; top: 8px; left: 8px;
+            background: rgba(52,152,219,0.85); color: white;
+            padding: 0.25rem 0.6rem; border-radius: 4px;
+            font-size: 0.72rem; font-weight: 600; max-width: 92%; line-height: 1.3;
+        }
+        .course-img.green  { background: linear-gradient(135deg, #16a085, #1abc9c); }
+        .course-img.blue   { background: linear-gradient(135deg, #2980b9, #3498db); }
+        .course-img.purple { background: linear-gradient(135deg, #8e44ad, #9b59b6); }
+        .course-img.yellow { background: linear-gradient(135deg, #f39c12, #f1c40f); }
+        .course-img.orange { background: linear-gradient(135deg, #e67e22, #f39c12); }
+        .course-img.gray   { background: linear-gradient(135deg, #7f8c8d, #95a5a6); }
+        .course-img.pink   { background: linear-gradient(135deg, #c2185b, #e91e8c); }
+        .course-img.teal   { background: linear-gradient(135deg, #16a085, #1abc9c); }
+
+        .course-footer {
+            padding: 0.6rem 0.8rem;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .course-name { font-size: 0.85rem; color: #2c3e50; font-weight: 500; }
+        .course-info-icon {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #3498db; color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 700; flex-shrink: 0;
+        }
+
+        .empty-msg { color: #7f8c8d; font-size: 0.9rem; padding: 1rem 0; }
+        .empty-msg a { color: #3498db; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html" class="active">My courses</a>
+                <a href="all-courses.html">All courses</a>
+            </div>
+            <div class="nav-right" style="display:flex;align-items:center;gap:0.5rem;">
+                <div class="notification-bell">🔔<span class="nbadge">3</span></div>
+                <div class="user-avatar-btn" id="userAvatarBtn" onclick="toggleDropdown()">
+                    <span id="userInitials">U</span>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="#">Profile</a>
+                        <a href="#">Grades</a>
+                        <a href="#">Preferences</a>
+                        <a href="javascript:void(0)" onclick="logout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">My courses</h2>
+
+        <div class="overview-block">
+            <p class="overview-title">Course overview</p>
+            <div class="filter-row">
+                <button type="button" class="filter-pill">All <span class="x">×</span></button>
+                <input type="text" class="filter-search" id="mcSearch" placeholder="Search" oninput="renderCourses()">
+                <select class="filter-select" id="mcSort" title="Sort courses" onchange="renderCourses()">
+                    <option value="name">Sort by course name</option>
+                    <option value="code">Sort by course code</option>
+                </select>
+                <button type="button" class="filter-pill">Card <span class="x">×</span></button>
+            </div>
+            <div class="courses-grid" id="coursesGrid">
+                <p class="empty-msg">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        if (currentUser && currentUser.fullname) {
+            const n = currentUser.fullname.trim().split(' ');
+            document.getElementById('userInitials').textContent =
+                (n.length >= 2 ? n[0][0] + n[n.length-1][0] : n[0][0]).toUpperCase();
+        }
+
+        function toggleDropdown() {
+            const d = document.getElementById('userDropdown');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('userAvatarBtn');
+            const dd  = document.getElementById('userDropdown');
+            if (dd && btn && !btn.contains(e.target)) dd.style.display = 'none';
+        });
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        const colorList = ['blue','green','purple','yellow','orange','gray','pink','teal'];
+        let _allCourses = [];
+
+        function init() {
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const users   = JSON.parse(localStorage.getItem('users')   || '[]');
+            const fresh   = users.find(u => u.username === currentUser.username) || currentUser;
+            _allCourses = courses.filter(c =>
+                (c.students && c.students.includes(fresh.username)) ||
+                (fresh.enrolledCourses && fresh.enrolledCourses.includes(c.code))
+            );
+            renderCourses();
+        }
+
+        function renderCourses() {
+            const grid   = document.getElementById('coursesGrid');
+            const search = document.getElementById('mcSearch').value.toLowerCase();
+            const sort   = document.getElementById('mcSort').value;
+
+            let list = [..._allCourses];
+            if (search) list = list.filter(c =>
+                c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)
+            );
+            if (sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+            else                 list.sort((a,b) => a.code.localeCompare(b.code));
+
+            grid.innerHTML = '';
+            if (list.length === 0) {
+                grid.innerHTML = '<p class="empty-msg">No courses found.</p>';
+                return;
+            }
+
+            list.forEach((course, i) => {
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.onclick = () => window.location.href = 'course.html?code=' + encodeURIComponent(course.code);
+                card.innerHTML = `
+                    <div class="course-img ${colorList[i % colorList.length]}">
+                        <div class="course-img-label">${course.name} – ${course.code}</div>
+                    </div>
+                    <div class="course-footer">
+                        <span class="course-name">${course.name}</span>
+                        <div class="course-info-icon">i</div>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>

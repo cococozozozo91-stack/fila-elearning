@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Courses - Fila eLearning</title>
+    <script>(function(){var u=JSON.parse(localStorage.getItem('currentUser')||'null');if(!u)window.location.replace('login.html');}());</script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="logo-loader.js"></script>
+    <style>
+        body{background:#f5f5f5;}
+        .nbell{position:relative;cursor:pointer;font-size:1.4rem;margin-right:0.5rem;}
+        .nbell .nb{position:absolute;top:-5px;right:-6px;background:#e74c3c;color:white;border-radius:50%;width:16px;height:16px;font-size:0.65rem;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+        .uavatar{width:34px;height:34px;border-radius:50%;background:#5b7fa8;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.82rem;cursor:pointer;border:2px solid rgba(255,255,255,0.3);position:relative;}
+        .udrop{display:none;position:absolute;top:42px;right:0;background:white;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);min-width:180px;z-index:1000;}
+        .udrop a{display:block;padding:0.75rem 1rem;color:#2c3e50;text-decoration:none;border-bottom:1px solid #f0f0f0;font-size:0.9rem;}
+        .udrop a:last-child{border-bottom:none;color:#e74c3c;}
+        .udrop a:hover{background:#f8f9fa;}
+        .page-title{font-size:1.8rem;color:#2c3e50;margin-bottom:1.5rem;font-weight:600;}
+        .col-sel{width:100%;max-width:500px;padding:0.55rem 0.9rem;border:1px solid #ccc;border-radius:6px;font-size:0.9rem;color:#2c3e50;background:white;cursor:pointer;margin-bottom:0.7rem;display:block;}
+        .col-sel:focus{outline:none;border-color:#3498db;}
+        .srow{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.7rem;}
+        .srow input{padding:0.5rem 0.9rem;border:1px solid #ccc;border-radius:6px;font-size:0.9rem;color:#2c3e50;min-width:220px;}
+        .srow input:focus{outline:none;border-color:#3498db;}
+        .sbtn{background:#3498db;color:white;border:none;padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-size:0.9rem;font-weight:600;}
+        .sbtn:hover{background:#2980b9;}
+        .exprow{text-align:right;margin-bottom:0.8rem;}
+        .explink{color:#3498db;font-size:0.88rem;cursor:pointer;background:none;border:none;font-weight:600;}
+        .explink:hover{text-decoration:underline;}
+        .coll-item{background:white;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:0.5rem;overflow:hidden;}
+        .coll-row{display:flex;align-items:center;gap:0.5rem;padding:0.7rem 1rem;cursor:pointer;}
+        .coll-row:hover{background:#f8f9fa;}
+        .coll-arrow{color:#7f8c8d;font-size:0.75rem;transition:transform 0.2s;}
+        .coll-arrow.open{transform:rotate(90deg);}
+        .coll-name{font-size:0.92rem;color:#2c3e50;font-weight:500;flex:1;}
+        .coll-courses{display:none;border-top:1px solid #f0f0f0;}
+        .coll-courses.show{display:block;}
+        .cr-row{display:flex;align-items:center;gap:0.8rem;padding:0.65rem 1.2rem 0.65rem 2rem;border-bottom:1px solid #f5f5f5;cursor:pointer;transition:background 0.15s;}
+        .cr-row:last-child{border-bottom:none;}
+        .cr-row:hover{background:#f0f7ff;}
+        .cr-icon{font-size:1rem;flex-shrink:0;}
+        .cr-name{font-size:0.88rem;color:#2c3e50;flex:1;}
+        .cr-code{font-size:0.78rem;color:#95a5a6;}
+        .no-msg{color:#95a5a6;font-size:0.85rem;padding:0.8rem 2rem;}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+                <span>Fila eLearning</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="my-courses.html">My courses</a>
+                <a href="all-courses.html" class="active">All courses</a>
+            </div>
+            <div class="nav-right" style="display:flex;align-items:center;gap:0.5rem;">
+                <div class="nbell">🔔<span class="nb">3</span></div>
+                <div class="uavatar" id="uavBtn" onclick="toggleDrop()">
+                    <span id="uInit">U</span>
+                    <div class="udrop" id="uDrop">
+                        <a href="#">Profile</a>
+                        <a href="#">Grades</a>
+                        <a href="#">Preferences</a>
+                        <a href="javascript:void(0)" onclick="doLogout()">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">Fila eLearning</h2>
+
+        <select class="col-sel" id="categorySelect" onchange="filterByCollege()">
+            <option value="">All Colleges</option>
+        </select>
+
+        <div class="srow">
+            <input type="text" id="searchInput" placeholder="Search courses..." oninput="searchCourses()">
+            <button type="button" class="sbtn" onclick="searchCourses()">🔍</button>
+        </div>
+
+        <div class="exprow">
+            <button type="button" class="explink" id="expandBtn" onclick="expandAll()">Expand all</button>
+        </div>
+
+        <div id="categoriesList"></div>
+    </div>
+
+    <script>
+        const _cu = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        if (_cu && _cu.fullname) {
+            const n = _cu.fullname.trim().split(' ');
+            document.getElementById('uInit').textContent =
+                (n.length >= 2 ? n[0][0] + n[n.length-1][0] : n[0][0]).toUpperCase();
+        }
+        function toggleDrop() {
+            const d = document.getElementById('uDrop');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('uavBtn');
+            const dd  = document.getElementById('uDrop');
+            if (dd && btn && !btn.contains(e.target)) dd.style.display = 'none';
+        });
+        function doLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        const ICONS = ['📖','🔬','🧮','🌍','🎨','💻','🏛','🎵','⚗️','📐','🌱','🏥'];
+        let _colleges = [], _courses = [];
+
+        function loadAllCourses() {
+            _colleges = JSON.parse(localStorage.getItem('colleges') || '[]');
+            _courses  = JSON.parse(localStorage.getItem('courses')  || '[]');
+            const sel = document.getElementById('categorySelect');
+            sel.innerHTML = '<option value="">All Colleges</option>';
+            _colleges.forEach(c => sel.innerHTML += `<option value="${c.name}">${c.name}</option>`);
+            renderList(_colleges, _courses);
+        }
+
+        function renderList(colleges, courses, colFilter) {
+            const list = document.getElementById('categoriesList');
+            list.innerHTML = '';
+            const allCols = [...colleges];
+            if (courses.some(c => !c.college || c.college === '')) allCols.push({ name: 'Other' });
+            if (allCols.length === 0) {
+                list.innerHTML = '<p class="no-msg">No colleges yet.</p>'; return;
+            }
+            let idx = 0;
+            allCols.forEach(col => {
+                if (colFilter && col.name !== colFilter) return;
+                const colCourses = courses.filter(c =>
+                    col.name === 'Other' ? (!c.college || c.college === '') : c.college === col.name
+                );
+                const item = document.createElement('div');
+                item.className = 'coll-item';
+                let rows = colCourses.length === 0
+                    ? '<p class="no-msg">No courses in this college yet.</p>'
+                    : colCourses.map(c => {
+                        const icon = ICONS[idx++ % ICONS.length];
+                        return `<div class="cr-row" onclick="window.location.href='course.html?code=${encodeURIComponent(c.code)}'">
+                            <span class="cr-icon">${icon}</span>
+                            <span class="cr-name">${c.name}</span>
+                            <span class="cr-code">${c.code}</span>
+                        </div>`;
+                    }).join('');
+                item.innerHTML = `
+                    <div class="coll-row" onclick="toggleColl(this)">
+                        <span class="coll-arrow">▶</span>
+                        <span class="coll-name">${col.name}</span>
+                        <span style="font-size:0.78rem;color:#95a5a6;">${colCourses.length} course${colCourses.length!==1?'s':''}</span>
+                    </div>
+                    <div class="coll-courses">${rows}</div>`;
+                list.appendChild(item);
+            });
+        }
+
+        function toggleColl(row) {
+            const content = row.nextElementSibling;
+            const arrow   = row.querySelector('.coll-arrow');
+            content.classList.toggle('show');
+            arrow.classList.toggle('open');
+        }
+
+        function expandAll() {
+            const btn      = document.getElementById('expandBtn');
+            const contents = document.querySelectorAll('.coll-courses');
+            const arrows   = document.querySelectorAll('.coll-arrow');
+            const expand   = contents[0] && !contents[0].classList.contains('show');
+            contents.forEach(c => expand ? c.classList.add('show') : c.classList.remove('show'));
+            arrows.forEach(a => expand ? a.classList.add('open') : a.classList.remove('open'));
+            btn.textContent = expand ? 'Collapse all' : 'Expand all';
+        }
+
+        function filterByCollege() {
+            const val = document.getElementById('categorySelect').value;
+            renderList(_colleges, _courses, val);
+        }
+
+        function searchCourses() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!q) { renderList(_colleges, _courses); return; }
+            const filtered = _courses.filter(c =>
+                c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
+            );
+            renderList(_colleges, filtered);
+        }
+
+        loadAllCourses();
+    </script>
+</body>
+</html>
